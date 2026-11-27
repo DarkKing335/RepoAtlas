@@ -22,9 +22,10 @@ from __future__ import annotations
 
 import logging
 import re
+import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence
+from typing import Dict, List, Optional, Sequence, Union
 
 from ai_analysis.ir_models import ASTSymbolNode, Language, RepositoryIndex
 from ai_analysis.llm.base import LLMClient
@@ -47,18 +48,39 @@ TEST_ANNOTATIONS = frozenset({
 #: a more specific prefix wins over a more general one.
 FRAMEWORK_BY_IMPORT: Dict[str, str] = {
     "org.springframework.boot": "Spring Boot",
+    "org.springframework.data": "Spring Data",
     "org.springframework": "Spring Framework",
+    "io.quarkus": "Quarkus",
+    "io.micronaut": "Micronaut",
+    "io.netty": "Netty",
     "jakarta.persistence": "Jakarta Persistence (JPA)",
     "javax.persistence": "Java Persistence (JPA)",
     "org.junit.jupiter": "JUnit 5",
     "org.junit": "JUnit 4",
     "org.mockito": "Mockito",
     "org.hibernate": "Hibernate",
+    "org.mapstruct": "MapStruct",
+    "org.slf4j": "SLF4J",
+    "org.apache.logging.log4j": "Log4j2",
     "com.fasterxml.jackson": "Jackson",
+    "com.google.gson": "Gson",
+    "io.swagger.v3": "OpenAPI / Swagger",
+    "io.micrometer": "Micrometer",
     "lombok": "Lombok",
     "Microsoft.AspNetCore": "ASP.NET Core",
     "Microsoft.EntityFrameworkCore": "Entity Framework Core",
     "Microsoft.Extensions": "Microsoft.Extensions",
+    "MediatR": "MediatR",
+    "FluentValidation": "FluentValidation",
+    "FastEndpoints": "FastEndpoints",
+    "Ardalis.Specification": "Ardalis.Specification",
+    "Ardalis.GuardClauses": "Ardalis.GuardClauses",
+    "Ardalis.Result": "Ardalis.Result",
+    "Dapper": "Dapper",
+    "MassTransit": "MassTransit",
+    "Polly": "Polly",
+    "Swashbuckle": "Swashbuckle / OpenAPI",
+    "OpenTelemetry": "OpenTelemetry",
     "Xunit": "xUnit",
     "NUnit": "NUnit",
     "Moq": "Moq",
@@ -70,27 +92,41 @@ FRAMEWORK_BY_IMPORT: Dict[str, str] = {
 #: Build files → the toolchain they imply.
 BUILD_TOOLS: Dict[str, str] = {
     "pom.xml": "Maven",
+    "mvnw": "Maven Wrapper",
     "build.gradle": "Gradle",
     "build.gradle.kts": "Gradle (Kotlin DSL)",
     "settings.gradle": "Gradle",
+    "settings.gradle.kts": "Gradle (Kotlin DSL)",
+    "gradlew": "Gradle Wrapper",
+    "Directory.Build.props": ".NET SDK",
+    "Directory.Packages.props": ".NET Central Package Management",
     "package.json": "npm",
     "Dockerfile": "Docker",
     "docker-compose.yml": "Docker Compose",
+    "compose.yaml": "Docker Compose",
 }
+
+#: Annotations/attributes that mark HTTP / REST API controllers and endpoint handlers.
+ENDPOINT_ANNOTATIONS = frozenset({
+    "RestController", "Controller", "RequestMapping", "GetMapping",
+    "PostMapping", "PutMapping", "DeleteMapping", "PatchMapping",
+    "ApiController", "Route", "HttpGet", "HttpPost",
+    "HttpPut", "HttpDelete", "HttpPatch",
+})
 
 #: Architectural layer → the annotations and name suffixes that signal it.
 LAYER_SIGNALS: Dict[str, tuple] = {
     "Presentation / API": (
         {"RestController", "Controller", "ApiController", "RequestMapping", "Route"},
-        ("Controller", "Resource", "Endpoint", "Api"),
+        ("Controller", "Resource", "Endpoint", "Endpoints", "Api"),
     ),
     "Application / Service": (
         {"Service", "Component", "Transactional"},
-        ("Service", "Manager", "Handler", "UseCase", "Processor"),
+        ("Service", "Manager", "Handler", "UseCase", "Processor", "Query", "Command"),
     ),
     "Persistence": (
         {"Repository", "Entity", "Table"},
-        ("Repository", "Dao", "Entity", "Store"),
+        ("Repository", "Dao", "Entity", "Store", "DbContext", "Specification"),
     ),
     "Configuration": (
         {"Configuration", "ConfigurationProperties", "Bean"},
@@ -128,11 +164,13 @@ class ContentGenerator:
     # ------------------------------------------------------------------
 
     def generate_tech(self) -> ContentSection:
+        manifest_deps = self.detect_manifest_dependencies()
         facts = {
             "languages": [l.value for l in self.index.languages],
             "frameworks": self.detect_frameworks(),
             "build_tools": self.detect_build_tools(),
             "containers": [c.name for c in self.tree.nodes_at(Tier.CONTAINER)],
+            **({"dependencies": manifest_deps} if manifest_deps else {}),
         }
 
         structural = self._describe_tech(facts)
@@ -188,6 +226,77 @@ class ContentGenerator:
                 found.add(".NET SDK")
 
         return sorted(found)
+
+    def detect_manifest_dependencies(self, limit: int = 30) -> List[str]:
+        """Extract declared library/package dependencies dynamically from build manifests."""
+        repo_path = Path(self.index.repository_path)
+        if not repo_path.is_dir():
+            return []
+
+        deps: set[str] = set()
+        repo_root = repo_path.resolve()
+        candidate_files: List[Path] = []
+        for container in self.tree.nodes_at(Tier.CONTAINER):
+            if container.marker_file:
+                p = (repo_path / container.marker_file).resolve()
+                try:
+                    p.relative_to(repo_root)
+                except ValueError:
+                    continue
+                if p.is_file() and not p.is_symlink():
+                    candidate_files.append(p)
+
+        for extra_name in ("pom.xml", "build.gradle", "build.gradle.kts", "Directory.Packages.props"):
+            p = (repo_path / extra_name).resolve()
+            if p.is_file() and not p.is_symlink() and p not in candidate_files:
+                candidate_files.append(p)
+
+        for manifest in candidate_files[:25]:
+            try:
+                if manifest.stat().st_size > 512_000:
+                    continue
+                text = manifest.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+
+            name = manifest.name
+            if name == "pom.xml":
+                try:
+                    root = ET.fromstring(text)
+                    for dep in root.iter():
+                        if dep.tag.endswith("dependency"):
+                            gid, aid = "", ""
+                            for child in dep:
+                                if child.tag.endswith("groupId") and child.text:
+                                    gid = child.text.strip()
+                                elif child.tag.endswith("artifactId") and child.text:
+                                    aid = child.text.strip()
+                            if aid:
+                                dep_str = f"{gid}:{aid}" if gid else aid
+                                if "${" not in dep_str:
+                                    deps.add(dep_str)
+                except ET.ParseError:
+                    pass
+            elif name.endswith((".csproj", ".fsproj", ".vbproj")) or name == "Directory.Packages.props":
+                try:
+                    root = ET.fromstring(text)
+                    for elem in root.iter():
+                        if elem.tag.endswith(("PackageReference", "PackageVersion")):
+                            inc = (elem.attrib.get("Include") or "").strip()
+                            if inc and "${" not in inc:
+                                deps.add(inc)
+                except ET.ParseError:
+                    pass
+            elif name.startswith("build.gradle"):
+                for match in re.finditer(
+                    r"""(?:implementation|api|compileOnly|runtimeOnly|testImplementation)\s*\(?\s*["']([^"']+)["']""",
+                    text,
+                ):
+                    dep_str = match.group(1).strip()
+                    if dep_str and "${" not in dep_str:
+                        deps.add(dep_str)
+
+        return sorted(deps)[:limit]
 
     def _describe_tech(self, facts: Dict[str, List[str]]) -> str:
         parts = []
@@ -298,6 +407,8 @@ class ContentGenerator:
             "modules": [m.name for m in self.tree.nodes_at(Tier.MODULE)],
             "containers": [c.name for c in self.tree.nodes_at(Tier.CONTAINER)],
             "components": [c.name for c in self.tree.nodes_at(Tier.COMPONENT)],
+            "api_endpoints": self.detect_api_endpoints(),
+            "entrypoints": self.detect_entrypoints(),
             **{f"layer:{name}": sorted(members) for name, members in layers.items()},
         }
 
@@ -312,6 +423,65 @@ class ContentGenerator:
             facts=facts,
             generated_by="llm" if (root_summary and self._llm_active) else "structural",
         )
+
+    def detect_api_endpoints(self, limit: int = 25) -> List[str]:
+        """Extract REST/HTTP endpoints dynamically from AST symbol annotations."""
+        if limit <= 0:
+            return []
+
+        results: List[str] = []
+        seen: set[str] = set()
+        ordered_symbols = sorted(
+            self.index.symbols,
+            key=lambda s: (s.file_path, s.range.start_line, s.fully_qualified_name),
+        )
+        for symbol in ordered_symbols:
+            if not (symbol.is_type or symbol.is_callable):
+                continue
+            matched: List[str] = []
+            for ann in symbol.annotations:
+                short = ann.name.rsplit(".", 1)[-1]
+                if short in ENDPOINT_ANNOTATIONS and short not in matched:
+                    matched.append(short)
+            if not matched:
+                continue
+            entry = (
+                f"{symbol.fully_qualified_name} [{', '.join(matched)}] "
+                f"({symbol.file_path}:L{symbol.range.start_line})"
+            )
+            if entry not in seen:
+                seen.add(entry)
+                results.append(entry)
+                if len(results) >= limit:
+                    break
+        return results
+
+    def detect_entrypoints(self, limit: int = 10) -> List[str]:
+        """Extract application entrypoints from AST symbols and bootstrap files."""
+        if limit <= 0:
+            return []
+
+        results: List[str] = []
+        seen: set[str] = set()
+        ordered_symbols = sorted(
+            self.index.symbols,
+            key=lambda s: (s.file_path, s.range.start_line, s.fully_qualified_name),
+        )
+        for symbol in ordered_symbols:
+            ann_shorts = {ann.name.rsplit(".", 1)[-1] for ann in symbol.annotations}
+            file_name = Path(symbol.file_path.replace("\\", "/")).name
+            is_spring_boot = symbol.is_type and "SpringBootApplication" in ann_shorts
+            is_main_callable = symbol.is_callable and symbol.name in {"main", "Main"}
+            is_dotnet_entry = symbol.is_type and file_name in {"Program.cs", "Startup.cs"}
+            if not (is_spring_boot or is_main_callable or is_dotnet_entry):
+                continue
+            entry = f"{symbol.fully_qualified_name} ({symbol.file_path}:L{symbol.range.start_line})"
+            if entry not in seen:
+                seen.add(entry)
+                results.append(entry)
+                if len(results) >= limit:
+                    break
+        return results
 
     def identify_layers(self) -> Dict[str, List[str]]:
         """Group types into architectural layers (US-3.3).
@@ -445,3 +615,62 @@ class ContentGenerator:
         if len(items) <= 1:
             return "".join(items)
         return ", ".join(items[:-1]) + f" and {items[-1]}"
+
+
+def extract_readme_summary(repo_path: Union[str, Path], max_chars: int = 360) -> Optional[str]:
+    """Safely extract a concise plain-text summary from a repository's README."""
+    if not repo_path or max_chars <= 0:
+        return None
+
+    base = Path(repo_path)
+    if not base.is_dir():
+        return None
+    repo_root = base.resolve()
+
+    for filename in ("README.md", "readme.md", "README.txt"):
+        candidate = base / filename
+        if candidate.is_symlink():
+            continue
+        try:
+            resolved = candidate.resolve()
+            resolved.relative_to(repo_root)
+        except (OSError, ValueError):
+            continue
+        if not resolved.is_file():
+            continue
+        try:
+            with resolved.open("rb") as fh:
+                raw_bytes = fh.read(65536)
+        except OSError:
+            continue
+
+        text = raw_bytes.decode("utf-8", errors="replace")
+        # Remove HTML comments (non-backtracking) and multi-line HTML tags safely.
+        text = re.sub(r"<!--[\s\S]{0,8192}?-->", " ", text)
+        text = re.sub(r"<[A-Za-z/!][^>]{0,500}>", " ", text)
+        cleaned_lines: List[str] = []
+        for raw_line in text.splitlines():
+            stripped = raw_line.lstrip()
+            if stripped.startswith(("![", "[![")):
+                continue
+            line = re.sub(r"\[!\[[^\]]*\]\([^\)]*\)\]\([^\)]*\)", " ", raw_line)
+            line = re.sub(r"!\[[^\]]*\]\([^\)]*\)", " ", line)
+            line = re.sub(r"^\s*#{1,6}\s+", "", line)
+            line = re.sub(r"\[([^\]]+)\]\([^\)]+\)", r"\1", line)
+            if line.strip():
+                cleaned_lines.append(line)
+
+        cleaned = re.sub(r"\s+", " ", " ".join(cleaned_lines)).strip()
+        if not cleaned:
+            continue
+
+        if len(cleaned) <= max_chars:
+            return cleaned
+        if max_chars <= 3:
+            return cleaned[:max_chars]
+        cut = cleaned[: max_chars - 3].rsplit(" ", 1)[0].strip()
+        if not cut or len(cut) < (max_chars - 3) // 2:
+            cut = cleaned[: max_chars - 3].rstrip()
+        return f"{cut}..."
+
+    return None

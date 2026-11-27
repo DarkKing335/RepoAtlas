@@ -163,7 +163,7 @@
                             {% for cls in section.facts.get('module:' ~ mod_name ~ ':classes', []) %}
                                 <li class="flex items-center gap-2 text-xs">
                                     <span class="material-symbols-outlined text-secondary text-[16px]">class</span>
-                                    {% set safe_file = cls | replace('<', '_') | replace('>', '_') %}
+                                    {% set safe_file = cls | replace('<', '_') | replace('>', '_') | replace('/', '_') | replace('\\', '_') | replace('..', '_') %}
                                     <a href="symbols/{{ safe_file }}.html" class="font-mono text-primary hover:underline truncate" title="{{ cls }}">
                                         {{ cls }}
                                     </a>

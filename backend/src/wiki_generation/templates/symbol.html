@@ -7,12 +7,12 @@
 
 {% block content %}
 <!-- Symbol Meta Badges -->
-<div class="flex items-center gap-md mb-md">
+<div class="flex flex-wrap items-center gap-md mb-md">
     <span class="bg-primary text-on-primary px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider shadow-xs">
-        {{ symbol.kind }}
+        {{ symbol.kind | upper }}
     </span>
     <span class="font-mono text-sm text-on-surface-variant font-medium bg-surface-container px-2.5 py-0.5 rounded border border-outline-variant/30">
-        {{ symbol.language }}
+        {{ symbol.language | lower }}
     </span>
 </div>
 
@@ -23,20 +23,20 @@
 
 <!-- Code Signature Block -->
 <div class="bg-surface-container-low p-lg rounded-xl border border-outline-variant/30 font-mono text-sm overflow-x-auto shadow-xs mb-xl">
-    {% if symbol.modifiers %}
-        <span class="text-error font-semibold">{{ symbol.modifiers | join(' ') }}</span>
-    {% endif %}
-    
-    {% if symbol.kind == 'CLASS' %}
+    {%- if symbol.modifiers -%}
+        <span class="text-error font-semibold">{{ symbol.modifiers | join(' ') }}</span>{{ ' ' }}
+    {%- endif -%}
+    {%- if symbol.kind|upper == 'CLASS' -%}
         <span class="text-error font-semibold">class</span> <span class="text-primary font-bold">{{ symbol.name }}</span>
-    {% elif symbol.kind == 'INTERFACE' %}
+    {%- elif symbol.kind|upper == 'INTERFACE' -%}
         <span class="text-error font-semibold">interface</span> <span class="text-primary font-bold">{{ symbol.name }}</span>
-    {% elif symbol.kind == 'METHOD' and symbol.signature %}
-        <span class="text-tertiary font-semibold">{{ symbol.signature.return_type or 'void' }}</span> 
+    {%- elif symbol.kind|upper == 'METHOD' and symbol.signature -%}
+        <span class="text-tertiary font-semibold">{{ symbol.signature.return_type or 'void' }}</span> <span class="text-primary font-bold">{{ symbol.name }}</span>({% for param in symbol.signature.parameters %}<span class="text-secondary font-medium">{{ param.type }}</span> {{ param.name }}{% if not loop.last %}, {% endif %}{% endfor %})
+    {%- elif symbol.kind|upper == 'CONSTRUCTOR' and symbol.signature -%}
         <span class="text-primary font-bold">{{ symbol.name }}</span>({% for param in symbol.signature.parameters %}<span class="text-secondary font-medium">{{ param.type }}</span> {{ param.name }}{% if not loop.last %}, {% endif %}{% endfor %})
-    {% else %}
+    {%- else -%}
         <span class="text-primary font-bold">{{ symbol.name }}</span>
-    {% endif %}
+    {%- endif -%}
 </div>
 
 <!-- Documentation Section -->

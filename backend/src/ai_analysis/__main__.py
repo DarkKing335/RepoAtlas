@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import sys
 from pathlib import Path
 from typing import Optional
@@ -23,6 +24,7 @@ from ai_analysis.llm.base import LLMClient
 from ai_analysis.llm.embeddings import EmbeddingClient
 from ai_analysis.llm.null import NullLLMClient
 from ai_analysis.llm.ollama import DEFAULT_ENDPOINT, DEFAULT_MODEL, OllamaClient
+from ai_analysis.llm.openai_compatible import DEFAULT_OPENAI_MODEL, OpenAICompatibleClient
 from ai_analysis.models import AnalysisResult, Tier
 from ai_analysis.summarizer import Summarizer
 from ai_analysis.taxonomy.provider import resolve_provider
@@ -93,11 +95,41 @@ def build_parser() -> argparse.ArgumentParser:
 def build_llm(args: argparse.Namespace) -> LLMClient:
     """Select the summarization backend (ADR-006).
 
-    Falls back to the null client when Ollama is unreachable, rather than
-    failing: FR-9 requires documentation generation to proceed without an LLM.
+    Falls back to the null client when the configured LLM backend is unreachable,
+    rather than failing: FR-9 requires documentation generation to proceed without an LLM.
     """
     if args.no_llm:
         logger.info("Running without an LLM; documentation will be structural only")
+        return NullLLMClient()
+
+    cli_provider = getattr(args, "provider", None)
+    env_provider = os.getenv("REPOATLAS_LLM_PROVIDER", "").strip().lower()
+    api_key = os.getenv("REPOATLAS_LLM_API_KEY", "").strip()
+    base_url = os.getenv("REPOATLAS_LLM_BASE_URL", "").strip()
+
+    use_remote = bool(api_key) and (
+        cli_provider == "openai_compatible"
+        or (args.endpoint == DEFAULT_ENDPOINT and env_provider in ("", "openai_compatible"))
+    )
+    if use_remote and api_key:
+        model_name = (
+            os.getenv("REPOATLAS_LLM_MODEL", DEFAULT_OPENAI_MODEL)
+            if args.model == DEFAULT_MODEL
+            else args.model
+        )
+        remote_client = OpenAICompatibleClient(
+            model=model_name,
+            base_url=base_url or None,
+            api_key=api_key,
+        )
+        if remote_client.health_check():
+            logger.info("Using OpenAI-compatible model '%s' at %s", remote_client.model, remote_client.base_url)
+            return remote_client
+        logger.warning(
+            "Remote LLM '%s' at %s is unreachable; falling back to structural mode",
+            remote_client.model, remote_client.base_url,
+        )
+        remote_client.close()
         return NullLLMClient()
 
     client = OllamaClient(model=args.model, endpoint=args.endpoint)

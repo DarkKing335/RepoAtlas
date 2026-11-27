@@ -1,0 +1,135 @@
+<mxfile host="app.diagrams.net" agent="RepoAtlas Deployment Generator v2">
+  <diagram id="deployment-diagram-1-2" name="Hình 1.2 - Biểu đồ Triển khai">
+    <mxGraphModel dx="1493" dy="903" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1900" pageHeight="1150" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;" value="&lt;b style=&quot;font-size: 22px; color: rgb(15, 23, 42);&quot;&gt;BIỂU ĐỒ TRIỂN KHAI HỆ THỐNG REPOATLAS (UML DEPLOYMENT DIAGRAM)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px; color: rgb(71, 85, 105);&quot;&gt;Kiến trúc triển khai cục bộ (Local-First) và các nút thiết bị ngoại vi&lt;/span&gt;" vertex="1">
+          <mxGeometry height="55" width="1850" x="30" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="dev-git" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;size=14;fillColor=#F8FAFC;strokeColor=#475569;strokeWidth=2;align=left;spacingLeft=20;verticalAlign=top;spacingTop=8;" value="&lt;b style=&quot;font-size:14px;color:#0F172A;&quot;&gt;«device» Máy chủ Git Từ xa&lt;/b&gt;" vertex="1">
+          <mxGeometry height="120" width="380" x="330" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="art-git" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1.5;" value="&lt;b style=&quot;font-size:12.5px;color:#1E293B;&quot;&gt;«artifact» Remote Git Repository&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#475569;&quot;&gt;GitHub · GitLab · Bitbucket&lt;br&gt;URL: https://… · git@…: · owner/repo&lt;/span&gt;" vertex="1">
+          <mxGeometry height="62" width="330" x="355" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="dev-ws" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;size=20;fillColor=#F8FAFC;strokeColor=#475569;strokeWidth=2;align=left;spacingLeft=30;verticalAlign=top;spacingTop=14;" value="&lt;b style=&quot;font-size:15px;color:#0F172A;&quot;&gt;«device» Máy trạm Kỹ sư (PC / Laptop)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="840" width="1400" x="20" y="246" as="geometry" />
+        </mxCell>
+        <mxCell id="env-os" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#94A3B8;strokeWidth=1.5;dashed=1;align=left;spacingLeft=20;verticalAlign=top;spacingTop=10;arcSize=2;" value="&lt;b style=&quot;font-size:13px;color:#334155;&quot;&gt;«executionEnvironment» Hệ điều hành&lt;/b&gt;" vertex="1">
+          <mxGeometry height="770" width="1360" x="50" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="env-py" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#3B82F6;strokeWidth=2;align=left;spacingLeft=20;verticalAlign=top;spacingTop=10;arcSize=4;" value="&lt;b style=&quot;font-size:13px;color:#0052CC;&quot;&gt;«executionEnvironment» Python 3.10+ Runtime&lt;/b&gt;" vertex="1">
+          <mxGeometry height="350" width="480" x="70" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="art-cli" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.5;" value="&lt;b style=&quot;font-size:13px;color:#0052CC;&quot;&gt;«artifact» repoatlas CLI (cli.py)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#1E3A8A;&quot;&gt;Điều phối pipeline 4 giai đoạn bằng một lệnh&lt;/span&gt;" vertex="1">
+          <mxGeometry height="60" width="440" x="90" y="385" as="geometry" />
+        </mxCell>
+        <mxCell id="art-core" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#60A5FA;strokeWidth=1.5;fontColor=#1E293B;" value="&lt;b style=&quot;font-size:12px;&quot;&gt;«artifact» core_indexing/&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;RepositoryScanner&lt;br&gt;Tree-sitter Java/C#&lt;br&gt;Indexer &amp;amp; IR Generator&lt;/span&gt;" vertex="1">
+          <mxGeometry height="80" width="210" x="90" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="art-ai" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#60A5FA;strokeWidth=1.5;fontColor=#1E293B;" value="&lt;b style=&quot;font-size:12px;&quot;&gt;«artifact» ai_analysis/&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Hierarchical Chunker&lt;br&gt;Bottom-Up Summarizer&lt;br&gt;Token Budget Enforcer&lt;/span&gt;" vertex="1">
+          <mxGeometry height="80" width="210" x="320" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="art-kg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#60A5FA;strokeWidth=1.5;fontColor=#1E293B;" value="&lt;b style=&quot;font-size:12px;&quot;&gt;«artifact» knowledge_graph/&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;GraphBuilder (atomic write)&lt;br&gt;GraphQuery (BFS)&lt;br&gt;graph.json serialization&lt;/span&gt;" vertex="1">
+          <mxGeometry height="80" width="210" x="90" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="art-wg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#60A5FA;strokeWidth=1.5;fontColor=#1E293B;" value="&lt;b style=&quot;font-size:12px;&quot;&gt;«artifact» wiki_generation/&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;&quot;&gt;Jinja2 HTML Static Engine&lt;br&gt;search_index.json&lt;br&gt;wiki_context.json&lt;/span&gt;" vertex="1">
+          <mxGeometry height="80" width="210" x="320" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="note-py" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;" value="&lt;span style=&quot;font-size:11px;color:#2563EB;&quot;&gt;Giao tiếp nội bộ tiến trình (In-process call / Pydantic models)&lt;/span&gt;" vertex="1">
+          <mxGeometry height="28" width="440" x="90" y="652" as="geometry" />
+        </mxCell>
+        <mxCell id="env-ollama" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F3FF;strokeColor=#8B5CF6;strokeWidth=2;align=left;spacingLeft=20;verticalAlign=top;spacingTop=10;arcSize=4;" value="&lt;b style=&quot;font-size:13px;color:#7C3AED;&quot;&gt;«executionEnvironment»&lt;br&gt;Ollama Server (localhost:11434)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="350" width="280" x="700" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="note-ollama" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;" value="&lt;span style=&quot;font-size:11px;color:#6D28D9;&quot;&gt;Suy luận LLM cục bộ – Offline 100%&lt;/span&gt;" vertex="1">
+          <mxGeometry height="40" width="250" x="715" y="405" as="geometry" />
+        </mxCell>
+        <mxCell id="art-daemon" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#7C3AED;strokeWidth=1.5;" value="&lt;b style=&quot;font-size:12.5px;color:#6D28D9;&quot;&gt;«executable» ollama daemon&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#4C1D95;&quot;&gt;REST API: /api/chat, /api/tags&lt;/span&gt;" vertex="1">
+          <mxGeometry height="100" width="250" x="715" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="art-model" parent="1" style="shape=note;size=16;whiteSpace=wrap;html=1;fillColor=#DDD6FE;strokeColor=#7C3AED;strokeWidth=1.5;" value="&lt;b style=&quot;font-size:12.5px;color:#5B21B6;&quot;&gt;«artifact: model»&lt;br&gt;qwen2.5-coder:3b (1.9 GB)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#4C1D95;&quot;&gt;Trọng số LLM nạp trên VRAM/RAM&lt;/span&gt;" vertex="1">
+          <mxGeometry height="100" width="250" x="715" y="575" as="geometry" />
+        </mxCell>
+        <mxCell id="env-browser" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#10B981;strokeWidth=2;align=left;spacingLeft=20;verticalAlign=top;spacingTop=10;arcSize=4;" value="&lt;b style=&quot;font-size:13px;color:#047857;&quot;&gt;«executionEnvironment»&lt;br&gt;Trình duyệt Web (Chrome/Edge/Firefox)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="350" width="260" x="1130" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="note-browser" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;" value="&lt;span style=&quot;font-size:11px;color:#047857;&quot;&gt;Chạy hoàn toàn phía client&lt;/span&gt;" vertex="1">
+          <mxGeometry height="40" width="230" x="1145" y="405" as="geometry" />
+        </mxCell>
+        <mxCell id="art-widget" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#059669;strokeWidth=1.5;" value="&lt;b style=&quot;font-size:12px;color:#065F46;&quot;&gt;«component»&lt;br&gt;Local AI Chat Widget (JS)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#064E3B;&quot;&gt;Hỏi đáp kiến trúc mã nguồn&lt;/span&gt;" vertex="1">
+          <mxGeometry height="100" width="230" x="1145" y="450" as="geometry" />
+        </mxCell>
+        <mxCell id="art-ui" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#059669;strokeWidth=1.5;" value="&lt;b style=&quot;font-size:12px;color:#065F46;&quot;&gt;«presentation»&lt;br&gt;Giao diện Wiki Tĩnh&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#064E3B;&quot;&gt;Material 3 · Tailwind · Prism.js&lt;/span&gt;" vertex="1">
+          <mxGeometry height="100" width="230" x="1145" y="575" as="geometry" />
+        </mxCell>
+        <mxCell id="env-fs" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#F59E0B;strokeWidth=2;align=left;spacingLeft=20;verticalAlign=top;spacingTop=10;arcSize=3;" value="&lt;b style=&quot;font-size:13px;color:#B45309;&quot;&gt;«fileSystem» Ổ đĩa cục bộ (NTFS / ext4 / APFS)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="330" width="1320" x="70" y="730" as="geometry" />
+        </mxCell>
+        <mxCell id="fs-target" parent="1" style="shape=folder;tabWidth=90;tabHeight=18;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;spacingTop=8;" value="&lt;b style=&quot;font-size:12px;color:#78350F;&quot;&gt;«artifact: folder» Target Codebase&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#78350F;&quot;&gt;*.java, *.cs&lt;br&gt;pom.xml, *.csproj, .gitignore&lt;/span&gt;" vertex="1">
+          <mxGeometry height="90" width="290" x="90" y="775" as="geometry" />
+        </mxCell>
+        <mxCell id="fs-indexes" parent="1" style="shape=folder;tabWidth=70;tabHeight=18;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;spacingTop=8;" value="&lt;b style=&quot;font-size:12px;color:#78350F;&quot;&gt;«artifact» indexes/&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#78350F;&quot;&gt;repository_index.json&lt;br&gt;structure_overview.json&lt;/span&gt;" vertex="1">
+          <mxGeometry height="90" width="290" x="420" y="775" as="geometry" />
+        </mxCell>
+        <mxCell id="fs-analysis" parent="1" style="shape=folder;tabWidth=70;tabHeight=18;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;spacingTop=8;" value="&lt;b style=&quot;font-size:12px;color:#78350F;&quot;&gt;«artifact» analysis/&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#78350F;&quot;&gt;summaries.json&lt;br&gt;(tóm tắt phân tầng 6-tier)&lt;/span&gt;" vertex="1">
+          <mxGeometry height="90" width="290" x="750" y="775" as="geometry" />
+        </mxCell>
+        <mxCell id="fs-graphs" parent="1" style="shape=folder;tabWidth=70;tabHeight=18;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;spacingTop=8;" value="&lt;b style=&quot;font-size:12px;color:#78350F;&quot;&gt;«artifact» graphs/&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#78350F;&quot;&gt;graph.json&lt;br&gt;(Knowledge Graph hoàn chỉnh)&lt;/span&gt;" vertex="1">
+          <mxGeometry height="90" width="290" x="1080" y="775" as="geometry" />
+        </mxCell>
+        <mxCell id="fs-wiki" parent="1" style="shape=folder;tabWidth=110;tabHeight=20;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#10B981;strokeWidth=2;spacingTop=10;spacingLeft=20;align=left;" value="&lt;b style=&quot;font-size:13px;color:#047857;&quot;&gt;«artifact: bundle» wiki/ – Website HTML tĩnh hoàn chỉnh&lt;/b&gt;&lt;br&gt;&lt;div style=&quot;text-align:left;font-size:11.5px;color:#065F46;line-height:1.6;&quot;&gt;• &lt;b&gt;Trang tổng quan:&lt;/b&gt; index.html, tech.html, architecture.html, modules.html, tests.html&lt;br&gt;• &lt;b&gt;Trang chi tiết ký hiệu:&lt;/b&gt; symbols/&amp;lt;FQN&amp;gt;.html (hàng trăm trang class/method)&lt;br&gt;• &lt;b&gt;Hỗ trợ tương tác:&lt;/b&gt; search_index.json (tìm kiếm tức thì), wiki_context.json (ngữ cảnh chat AI)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="130" width="1280" x="90" y="905" as="geometry" />
+        </mxCell>
+        <mxCell id="dev-host" parent="1" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;size=14;fillColor=#F8FAFC;strokeColor=#475569;strokeWidth=2;align=left;spacingLeft=20;verticalAlign=top;spacingTop=8;" value="&lt;b style=&quot;font-size:14px;color:#0F172A;&quot;&gt;«device: optional»&lt;br&gt;Máy chủ Web Doanh nghiệp&lt;/b&gt;" vertex="1">
+          <mxGeometry height="220" width="320" x="1560" y="860" as="geometry" />
+        </mxCell>
+        <mxCell id="art-hosted" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1.5;" value="&lt;b style=&quot;font-size:12.5px;color:#1E293B;&quot;&gt;«artifact» Hosted Wiki&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#475569;&quot;&gt;Nginx / Apache On-Premise&lt;br&gt;GitHub Pages / Netlify / AWS S3&lt;br&gt;Chia sẻ tài liệu cho cả đội kỹ sư&lt;/span&gt;" vertex="1">
+          <mxGeometry height="110" width="270" x="1585" y="925" as="geometry" />
+        </mxCell>
+        <mxCell id="c-git" edge="1" parent="1" source="art-cli" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0052CC;strokeWidth=2.5;endArrow=classic;exitX=0.977;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="dev-git" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l-git" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fillColor=#FFFFFF;" value="&lt;b style=&quot;font-size:12px;color:#0052CC;&quot;&gt;git clone --depth 1&lt;br&gt;[HTTPS :443 / SSH :22]&lt;/b&gt;" vertex="1">
+          <mxGeometry height="38" width="200" x="532" y="205" as="geometry" />
+        </mxCell>
+        <mxCell id="c-ai" edge="1" parent="1" source="art-ai" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#7C3AED;strokeWidth=2.5;endArrow=classic;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="art-daemon" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l-ai" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fillColor=#FFFFFF;" value="&lt;b style=&quot;font-size:11px;color:#7C3AED;&quot;&gt;HTTP POST /api/chat&lt;br&gt;[REST :11434]&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="142" x="554" y="452" as="geometry" />
+        </mxCell>
+        <mxCell id="c-widget" edge="1" parent="1" source="art-widget" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#7C3AED;strokeWidth=2;dashed=1;endArrow=classic;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="art-daemon" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l-widget" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fillColor=#FFFFFF;" value="&lt;b style=&quot;font-size:11px;color:#7C3AED;&quot;&gt;HTTP fetch&lt;br&gt;[localhost:11434]&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="142" x="984" y="452" as="geometry" />
+        </mxCell>
+        <mxCell id="c-file" edge="1" parent="1" source="art-ui" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#059669;strokeWidth=2.5;endArrow=classic;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.7578;entryY=0;entryDx=0;entryDy=0;" target="fs-wiki" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1260" y="710" />
+              <mxPoint x="1060" y="710" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="l-file" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fillColor=#FFFFFF;" value="&lt;b style=&quot;font-size:11px;color:#059669;&quot;&gt;Mở xem trực tiếp [file:// protocol]&lt;/b&gt;" vertex="1">
+          <mxGeometry height="24" width="240" x="1068" y="874" as="geometry" />
+        </mxCell>
+        <mxCell id="c-rw" edge="1" parent="1" source="env-py" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#B45309;strokeWidth=2;startArrow=classic;endArrow=classic;exitX=0.34375;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="fs-target" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l-rw" parent="1" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;fillColor=#FFFFFF;" value="&lt;b style=&quot;font-size:11px;color:#B45309;&quot;&gt;Đọc mã nguồn · ghi indexes/, analysis/, graphs/, wiki/&lt;/b&gt;" vertex="1">
+          <mxGeometry height="24" width="400" x="245" y="696" as="geometry" />
+        </mxCell>
+        <mxCell id="c-deploy" edge="1" parent="1" source="fs-wiki" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#64748B;strokeWidth=2;dashed=1;endArrow=classic;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="dev-host" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="l-deploy" parent="1" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;fillColor=#FFFFFF;" value="&lt;b style=&quot;font-size:11px;color:#475569;&quot;&gt;Tùy chọn:&lt;br&gt;CI/CD / SFTP&lt;/b&gt;" vertex="1">
+          <mxGeometry height="38" width="118" x="1436" y="925" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

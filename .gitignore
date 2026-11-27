@@ -13,6 +13,14 @@ htmlcov/
 .venv/
 venv/
 
+# Environment & Secrets
+.env
+.env.*
+
+# Firebase
+.firebase/
+firebase-debug.log
+
 # RepoAtlas pipeline output
 indexes/
 analysis/

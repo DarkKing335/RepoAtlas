@@ -42,6 +42,7 @@ class LLMResponse:
     """
 
     completion_token_count: Optional[int] = None
+    cached_prompt_tokens: Optional[int] = None
     elapsed_seconds: Optional[float] = None
     tool_calls: List[ToolCall] = field(default_factory=list)
     model: Optional[str] = None

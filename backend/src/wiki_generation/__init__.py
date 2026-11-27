@@ -1,6 +1,7 @@
 """RepoAtlas Wiki Generation package."""
 
 from wiki_generation.renderer import (
+    generate_ai_context,
     generate_search_index,
     render_html_page,
     render_index_page,
@@ -12,4 +13,5 @@ __all__ = [
     "render_index_page",
     "render_symbol_pages",
     "generate_search_index",
+    "generate_ai_context",
 ]

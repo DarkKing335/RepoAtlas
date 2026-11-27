@@ -526,6 +526,12 @@
 
                 // If Ollama didn't reply, provide intelligent fallback from local context
                 if (!ollamaSuccess) {
+                    const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+                    const safeHref = (s) => {
+                        const raw = s.url || (s.fully_qualified_name ? "symbols/" + s.fully_qualified_name.replace(/[^A-Za-z0-9_.-]/g, "_") + ".html" : "");
+                        if (!raw || raw.includes("..") || /^(javascript|data|vbscript):/i.test(raw)) return "#";
+                        return esc(relPrefix + raw);
+                    };
                     let htmlResult = "";
 
                     if (intent.count) {
@@ -534,13 +540,12 @@
                         htmlResult += `<p class="font-semibold text-primary m-0">📊 Thống kê codebase từ index phân tích:</p>`;
                         htmlResult += `<p class="m-0 mt-1">Tổng cộng <strong>${symbolPool.length}</strong> symbols, trong đó có <strong>${classes.length}</strong> class/type, <strong>${methods.length}</strong> hàm/constructor.</p>`;
                         if (aiContext && aiContext.languages && aiContext.languages.length) {
-                            htmlResult += `<p class="m-0 mt-1">Ngôn ngữ: ${aiContext.languages.join(", ")}.</p>`;
+                            htmlResult += `<p class="m-0 mt-1">Ngôn ngữ: ${esc(aiContext.languages.join(", "))}.</p>`;
                         }
                         if (symbolPool.length > 0) {
                             htmlResult += `<div class="mt-2 max-h-48 overflow-y-auto"><ul class="list-disc pl-4 space-y-1 mt-1">`;
                             symbolPool.slice(0, 30).forEach(s => {
-                                const url = s.url || (s.fully_qualified_name ? "symbols/" + s.fully_qualified_name.replace(/[<>]/g, "_") + ".html" : "");
-                                htmlResult += `<li><a href="${relPrefix}${url}" class="text-primary hover:underline font-mono">${s.fully_qualified_name || s.name}</a></li>`;
+                                htmlResult += `<li><a href="${safeHref(s)}" class="text-primary hover:underline font-mono">${esc(s.fully_qualified_name || s.name)}</a></li>`;
                             });
                             if (symbolPool.length > 30) htmlResult += `<li class="text-outline">... và ${symbolPool.length - 30} symbols khác</li>`;
                             htmlResult += `</ul></div>`;
@@ -549,13 +554,12 @@
                         htmlResult += `<p class="font-semibold text-primary m-0">🔍 Kết quả tìm từ index phân tích (${matchedSymbols.length} symbol phù hợp):</p>`;
                         htmlResult += `<div class="space-y-2 mt-2">`;
                         matchedSymbols.forEach(s => {
-                            const url = s.url || "symbols/" + s.fully_qualified_name.replace(/[<>]/g, "_") + ".html";
                             htmlResult += `<div class="bg-surface-container-low/70 border border-outline-variant/30 rounded-lg p-2">
-                                <a href="${relPrefix}${url}" class="text-primary hover:underline font-mono text-xs font-semibold">${s.fully_qualified_name || s.name}</a>
-                                ${s.kind ? `<span class="ml-1 text-[10px] uppercase tracking-wide bg-primary/10 text-primary px-1.5 py-0.5 rounded-full">${s.kind}</span>` : ""}
-                                ${s.signature ? `<div class="font-mono text-[10px] text-on-surface-variant mt-1">${s.signature}</div>` : ""}
-                                ${s.file_path ? `<div class="font-mono text-[10px] text-outline mt-0.5">${s.file_path}</div>` : ""}
-                                ${s.docstring ? `<div class="text-[11px] text-on-surface-variant mt-1">${s.docstring}</div>` : ""}
+                                <a href="${safeHref(s)}" class="text-primary hover:underline font-mono text-xs font-semibold">${esc(s.fully_qualified_name || s.name)}</a>
+                                ${s.kind ? `<span class="ml-1 text-[10px] uppercase tracking-wide bg-primary/10 text-primary px-1.5 py-0.5 rounded-full">${esc(s.kind)}</span>` : ""}
+                                ${s.signature ? `<div class="font-mono text-[10px] text-on-surface-variant mt-1">${esc(s.signature)}</div>` : ""}
+                                ${s.file_path ? `<div class="font-mono text-[10px] text-outline mt-0.5">${esc(s.file_path)}</div>` : ""}
+                                ${s.docstring ? `<div class="text-[11px] text-on-surface-variant mt-1">${esc(s.docstring)}</div>` : ""}
                             </div>`;
                         });
                         htmlResult += `</div>`;
@@ -564,8 +568,8 @@
                         htmlResult += `<div class="space-y-2 mt-2">`;
                         matchedSections.forEach(sec => {
                             htmlResult += `<div class="bg-surface-container-low/70 border border-outline-variant/30 rounded-lg p-2">
-                                <div class="font-semibold text-xs text-on-surface">${sec.title}</div>
-                                <div class="text-[11px] text-on-surface-variant mt-1 leading-relaxed">${(sec.body || "Chưa có nội dung.").substring(0, 500)}</div>
+                                <div class="font-semibold text-xs text-on-surface">${esc(sec.title)}</div>
+                                <div class="text-[11px] text-on-surface-variant mt-1 leading-relaxed">${esc((sec.body || "Chưa có nội dung.").substring(0, 500))}</div>
                             </div>`;
                         });
                         htmlResult += `</div>`;
@@ -576,7 +580,7 @@
                             if (top.length > 0) {
                                 htmlResult += `<div class="mt-2 space-y-1">`;
                                 top.forEach(s => {
-                                    htmlResult += `<p class="m-0 text-[11px] text-on-surface-variant"><strong class="text-primary">${s.name}:</strong> ${(s.summary || "").substring(0, 200)}</p>`;
+                                    htmlResult += `<p class="m-0 text-[11px] text-on-surface-variant"><strong class="text-primary">${esc(s.name)}:</strong> ${esc((s.summary || "").substring(0, 200))}</p>`;
                                 });
                                 htmlResult += `</div>`;
                             }

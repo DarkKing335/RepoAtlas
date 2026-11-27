@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RepoAtlas — AST Repository Documentation & Knowledge Graph</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11.6.0/dist/mermaid.min.js" crossorigin="anonymous"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: "#004ac6",
+            "primary-container": "#2563eb",
+            "primary-fixed": "#dbe1ff",
+            "secondary-container": "#d0e1fb",
+            "on-primary-fixed": "#00174b",
+            surface: "#f9f9f9",
+            "surface-low": "#f3f3f4",
+            "surface-lowest": "#ffffff",
+            "on-surface": "#1a1c1c",
+            "on-surface-variant": "#434655",
+            outline: "#737686",
+            "outline-variant": "#c3c6d7",
+            tertiary: "#005a82",
+            "tertiary-fixed": "#c9e6ff"
+          },
+          fontFamily: {
+            sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
+            mono: ["JetBrains Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #f9f9f9; color: #1a1c1c; }
+    code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .material-symbols-outlined {
+      font-family: 'Material Symbols Outlined';
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block; vertical-align: middle; line-height: 1;
+    }
+    .nav-item {
+      border-left: 4px solid transparent;
+      border-radius: 0 9999px 9999px 0;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+    .nav-item.active {
+      background-color: #d0e1fb;
+      color: #004ac6;
+      border-left-color: #004ac6;
+      font-weight: 600;
+    }
+    .nav-item:not(.active):hover {
+      background-color: #f3f3f4;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex bg-surface text-on-surface">
+  <!-- Sidebar (M3 Documentation Navigation + Instant File & Symbol Search) -->
+  <aside class="hidden lg:flex w-[280px] shrink-0 flex-col bg-surface-lowest border-r border-outline-variant/60 h-screen sticky top-0 z-40">
+    <!-- Brand -->
+    <div class="px-6 pt-7 pb-5">
+      <a href="#overview" id="brandHomeLink" class="block">
+        <h1 class="text-2xl font-bold text-primary tracking-tight leading-tight">RepoAtlas</h1>
+        <p class="text-sm text-on-surface-variant mt-0.5">Documentation</p>
+      </a>
+    </div>
+
+    <!-- Pill Search Bar ("Search files, symbols...") -->
+    <div class="px-5 mb-5 relative">
+      <div class="relative flex items-center">
+        <span class="material-symbols-outlined absolute left-3.5 text-primary text-[18px] pointer-events-none">search</span>
+        <input
+          id="sidebarSearchInput"
+          type="text"
+          autocomplete="off"
+          placeholder="Search files, symbols..."
+          class="w-full bg-surface-low text-on-surface rounded-full py-2.5 pl-10 pr-12 text-sm border border-outline-variant/70 focus:bg-white focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-outline"
+        />
+        <button
+          id="sidebarSearchClear"
+          type="button"
+          title="Clear search"
+          class="hidden absolute right-3 text-outline hover:text-on-surface p-0.5 rounded-full"
+        >
+          <span class="material-symbols-outlined text-[16px]">close</span>
+        </button>
+        <kbd
+          id="sidebarSearchHint"
+          class="absolute right-3.5 text-[11px] font-mono text-outline bg-white border border-outline-variant/60 rounded px-1.5 py-0.5 pointer-events-none"
+        >/</kbd>
+      </div>
+
+      <!-- Live Search Results Dropdown -->
+      <div
+        id="sidebarSearchResults"
+        class="hidden absolute left-5 right-5 top-12 bg-surface-lowest border border-outline-variant rounded-2xl shadow-xl max-h-96 overflow-y-auto z-50 divide-y divide-outline-variant/30"
+      ></div>
+    </div>
+
+    <!-- Primary Documentation Nav -->
+    <div class="flex-1 overflow-y-auto pr-4 space-y-5">
+      <nav id="sidebarNav" class="flex flex-col gap-1">
+        <button data-tab="overview" class="nav-item active w-full flex items-center gap-3.5 px-6 py-2.5 text-sm text-left">
+          <span class="material-symbols-outlined text-[20px] text-primary">analytics</span>
+          <span>Project Overview</span>
+        </button>
+        <button data-tab="tech" class="nav-item w-full flex items-center gap-3.5 px-6 py-2.5 text-sm text-left text-on-surface-variant">
+          <span class="material-symbols-outlined text-[20px] text-primary">layers</span>
+          <span>Tech Stack</span>
+        </button>
+        <button data-tab="architecture" class="nav-item w-full flex items-center gap-3.5 px-6 py-2.5 text-sm text-left text-on-surface-variant">
+          <span class="material-symbols-outlined text-[20px] text-primary">account_tree</span>
+          <span>Architecture</span>
+        </button>
+        <button data-tab="modules" class="nav-item w-full flex items-center gap-3.5 px-6 py-2.5 text-sm text-left text-on-surface-variant">
+          <span class="material-symbols-outlined text-[20px] text-primary">view_module</span>
+          <span>Modules</span>
+        </button>
+        <button data-tab="tests" class="nav-item w-full flex items-center gap-3.5 px-6 py-2.5 text-sm text-left text-on-surface-variant">
+          <span class="material-symbols-outlined text-[20px] text-primary">terminal</span>
+          <span>Tests</span>
+        </button>
+      </nav>
+
+      <div class="pt-3 border-t border-outline-variant/40">
+        <p class="px-6 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-outline">Code Explorer</p>
+        <nav class="flex flex-col gap-1">
+          <button data-tab="symbols" class="nav-item w-full flex items-center gap-3.5 px-6 py-2.5 text-sm text-left text-on-surface-variant">
+            <span class="material-symbols-outlined text-[20px] text-primary">code</span>
+            <span>Files & Symbols</span>
+          </button>
+          <button data-tab="graph" class="nav-item w-full flex items-center gap-3.5 px-6 py-2.5 text-sm text-left text-on-surface-variant">
+            <span class="material-symbols-outlined text-[20px] text-primary">schema</span>
+            <span>Knowledge Graph</span>
+          </button>
+          <button data-tab="system-design" class="nav-item w-full flex items-center gap-3.5 px-6 py-2.5 text-sm text-left text-on-surface-variant">
+            <span class="material-symbols-outlined text-[20px] text-primary">design_services</span>
+            <span>System Design AI</span>
+          </button>
+        </nav>
+      </div>
+
+      <div id="activeRepoMeta" class="hidden mx-5 rounded-xl bg-surface-low p-3.5 space-y-1.5 text-xs">
+        <p class="font-semibold text-on-surface">Active Repository</p>
+        <p id="metaRepoName" class="font-mono text-primary break-all font-medium"></p>
+        <p id="metaRepoStats" class="text-on-surface-variant"></p>
+        <a id="openStaticWikiLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-primary font-medium hover:underline pt-1">
+          <span class="material-symbols-outlined text-[15px]">open_in_new</span> Static HTML Wiki
+        </a>
+      </div>
+
+      <div id="analyzedWorkspacesBox" class="hidden mx-5 rounded-xl bg-surface-low p-3.5 space-y-2 text-xs">
+        <div class="flex items-center justify-between">
+          <p class="font-semibold text-on-surface">Analyzed Workspaces</p>
+          <span id="analyzedWorkspacesCount" class="text-[10px] px-1.5 py-0.5 rounded-full bg-white text-outline font-mono">0</span>
+        </div>
+        <div id="analyzedWorkspacesList" class="space-y-1.5 max-h-56 overflow-y-auto"></div>
+      </div>
+    </div>
+
+    <!-- Footer Backend Status -->
+    <div class="p-4 border-t border-outline-variant/40 text-xs space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-on-surface-variant">Backend Status</span>
+        <span id="backendStatusBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-surface-low text-on-surface-variant font-medium">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span> Checking...
+        </span>
+      </div>
+      <button id="toggleBackendConfig" class="text-primary hover:underline text-left w-full flex items-center gap-1">
+        <span class="material-symbols-outlined text-[15px]">settings</span> Configure API Endpoint
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-30 bg-surface-lowest/90 backdrop-blur border-b border-outline-variant/50 px-4 sm:px-8 py-3.5">
+      <div class="max-w-6xl mx-auto flex flex-col gap-2.5">
+        <!-- Mobile Brand + Search + Nav -->
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 lg:hidden">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-primary text-lg">RepoAtlas <span class="text-xs font-normal text-on-surface-variant">Documentation</span></span>
+            <select id="mobileTabSelect" class="rounded-lg border-outline-variant text-sm py-1.5">
+              <option value="overview">Project Overview</option>
+              <option value="tech">Tech Stack</option>
+              <option value="architecture">Architecture</option>
+              <option value="modules">Modules</option>
+              <option value="tests">Tests</option>
+              <option value="symbols">Files & Symbols</option>
+              <option value="graph">Knowledge Graph</option>
+              <option value="system-design">System Design AI</option>
+            </select>
+          </div>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-primary text-[18px]">search</span>
+            <input id="mobileSearchInput" type="text" placeholder="Search files, symbols..." class="w-full rounded-full bg-surface-low border border-outline-variant/70 pl-9 pr-4 py-2 text-sm focus:bg-white focus:border-primary" />
+            <div id="mobileSearchResults" class="hidden absolute left-0 right-0 top-11 bg-surface-lowest border border-outline-variant rounded-xl shadow-xl max-h-72 overflow-y-auto z-50 divide-y divide-outline-variant/30"></div>
+          </div>
+        </div>
+
+        <!-- Analyze Repo Bar -->
+        <form id="analyzeForm" class="flex-1 flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]">folder_code</span>
+            <input
+              id="targetInput"
+              type="text"
+              placeholder="Enter GitHub 'owner/repo', Git URL, or 'demo'..."
+              class="w-full pl-11 pr-4 py-2 rounded-xl bg-surface-low border border-outline-variant/60 text-sm focus:bg-white focus:border-primary focus:ring-2 focus:ring-primary/20"
+              required
+            />
+          </div>
+          <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-surface-low border border-outline-variant/50 text-xs text-on-surface-variant cursor-pointer select-none">
+            <input id="useLlmCheckbox" type="checkbox" class="rounded text-primary focus:ring-primary" />
+            <span id="useLlmLabel">Use LLM</span>
+          </label>
+          <button
+            id="analyzeBtn"
+            type="submit"
+            class="inline-flex items-center justify-center gap-2 px-5 py-2 rounded-xl bg-primary hover:bg-primary-container text-white text-sm font-semibold shadow-sm transition disabled:opacity-60"
+          >
+            <span class="material-symbols-outlined text-[18px]">play_arrow</span>
+            <span>Analyze</span>
+          </button>
+        </form>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-outline">Presets:</span>
+            <div id="presetList" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+          <button
+            type="button"
+            id="toggleDiscoverBtn"
+            aria-expanded="false"
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-primary font-semibold hover:bg-primary-fixed transition"
+          >
+            <span class="material-symbols-outlined text-[15px]">travel_explore</span>
+            <span>Browse Real GitHub Repos</span>
+          </button>
+        </div>
+
+        <div id="discoverPanel" class="hidden p-4 rounded-2xl bg-surface-low border border-outline-variant/60 space-y-3 text-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary text-[18px]">travel_explore</span>
+              <span class="font-semibold text-on-surface text-sm">Discover Real GitHub Repositories</span>
+            </div>
+            <span class="text-[11px] text-outline">Live search across public Java &amp; C# repositories</span>
+          </div>
+          <form id="discoverForm" class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="discoverQueryInput"
+              type="text"
+              placeholder="Search real GitHub repos (e.g. spring boot, clean architecture, microservice)..."
+              class="flex-1 rounded-xl border-outline-variant/70 bg-white text-sm py-2 px-3.5 focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+            <select id="discoverLangSelect" class="rounded-xl border-outline-variant/70 bg-white text-xs py-2 px-3 font-medium">
+              <option value="all">All Languages</option>
+              <option value="java">Java</option>
+              <option value="csharp">C#</option>
+            </select>
+            <button
+              id="discoverSearchBtn"
+              type="submit"
+              class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-semibold shadow-sm transition disabled:opacity-60"
+            >
+              <span class="material-symbols-outlined text-[16px]">search</span>
+              <span>Search</span>
+            </button>
+          </form>
+          <div id="discoverResults" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div id="apiConfigBox" class="hidden p-3 rounded-xl bg-surface-low border border-outline-variant/60 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 text-xs">
+          <span class="font-semibold text-on-surface">Backend API URL:</span>
+          <input id="apiUrlInput" type="text" placeholder="http://127.0.0.1:8080 or https://your-backend-url" class="flex-1 rounded-lg border-outline-variant text-xs py-1.5 px-3 bg-white font-mono" />
+          <button id="saveApiUrlBtn" type="button" class="px-3 py-1.5 rounded-lg bg-primary text-white font-medium">Save & Reconnect</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 px-4 sm:px-8 py-6">
+      <div class="max-w-6xl mx-auto">
+        <div id="statusBanner" class="hidden mb-6 p-4 rounded-xl border text-sm flex items-center gap-3"></div>
+
+        <section id="tab-overview" class="tab-panel space-y-6"></section>
+        <section id="tab-tech" class="tab-panel hidden space-y-6"></section>
+        <section id="tab-architecture" class="tab-panel hidden space-y-6"></section>
+        <section id="tab-modules" class="tab-panel hidden space-y-6"></section>
+        <section id="tab-tests" class="tab-panel hidden space-y-6"></section>
+        <section id="tab-symbols" class="tab-panel hidden space-y-6"></section>
+        <section id="tab-graph" class="tab-panel hidden space-y-6"></section>
+        <section id="tab-system-design" class="tab-panel hidden space-y-6"></section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Floating AI Assistant Widget -->
+  <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+    <div id="chatPanel" class="hidden w-[92vw] sm:w-[420px] h-[520px] bg-surface-lowest border border-outline-variant rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 bg-primary text-white flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[20px]">smart_toy</span>
+          <div>
+            <p class="text-sm font-semibold">RepoAtlas Assistant</p>
+            <p id="chatSubtitle" class="text-[11px] opacity-80">SSE Streaming · Hybrid RRF + AST</p>
+          </div>
+        </div>
+        <button id="chatCloseBtn" class="p-1 rounded-lg hover:bg-white/15">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+      <div id="chatMessages" class="flex-1 p-4 overflow-y-auto space-y-3 text-sm bg-surface">
+        <div class="p-3 rounded-xl bg-surface-lowest border border-outline-variant/50 text-on-surface-variant">
+          Analyze a repository first, then ask about its architecture, modules, classes, or dependencies.
+        </div>
+      </div>
+      <form id="chatForm" class="p-3 border-t border-outline-variant/50 bg-surface-lowest flex gap-2">
+        <input id="chatInput" type="text" placeholder="Ask about symbols, layers, scalability..." class="flex-1 rounded-xl border-outline-variant text-sm py-2 px-3 focus:border-primary focus:ring-primary/20" />
+        <button id="chatStopBtn" type="button" title="Stop streaming" class="hidden px-3 py-2 rounded-xl bg-red-600 text-white text-sm font-medium hover:bg-red-700">
+          <span class="material-symbols-outlined text-[18px]">stop</span>
+        </button>
+        <button id="chatSendBtn" type="submit" class="px-3.5 py-2 rounded-xl bg-primary text-white text-sm font-medium hover:bg-primary-container">
+          <span class="material-symbols-outlined text-[18px]">send</span>
+        </button>
+      </form>
+    </div>
+
+    <button id="chatToggleBtn" class="flex items-center gap-2 px-4 py-3 rounded-full bg-primary hover:bg-primary-container text-white font-semibold text-sm shadow-lg transition">
+      <span class="material-symbols-outlined text-[20px]">smart_toy</span>
+      <span>Ask RepoAtlas AI</span>
+    </button>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

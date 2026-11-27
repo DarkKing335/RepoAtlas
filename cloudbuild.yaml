@@ -1,0 +1,25 @@
+steps:
+  - name: "gcr.io/cloud-builders/docker"
+    args: ["build", "-t", "gcr.io/$PROJECT_ID/repoatlas-backend:$SHORT_SHA", "./backend"]
+
+  - name: "gcr.io/cloud-builders/docker"
+    args: ["push", "gcr.io/$PROJECT_ID/repoatlas-backend:$SHORT_SHA"]
+
+  - name: "gcr.io/google.com/cloudsdktool/cloud-sdk"
+    entrypoint: gcloud
+    args:
+      - "run"
+      - "deploy"
+      - "repoatlas-backend"
+      - "--image=gcr.io/$PROJECT_ID/repoatlas-backend:$SHORT_SHA"
+      - "--region=asia-southeast1"
+      - "--platform=managed"
+      - "--allow-unauthenticated"
+      - "--set-env-vars=CORS_ORIGINS=https://repoatlas-ued.web.app,https://repoatlas-ued.firebaseapp.com"
+      - "--memory=1Gi"
+      - "--cpu=1"
+      - "--concurrency=20"
+      - "--timeout=300"
+
+images:
+  - "gcr.io/$PROJECT_ID/repoatlas-backend:$SHORT_SHA"

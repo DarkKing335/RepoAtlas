@@ -36,7 +36,7 @@ import json
 import logging
 import re
 import time
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 from ai_analysis.chunker import Chunker
 from ai_analysis.ir_models import RepositoryIndex
@@ -87,6 +87,11 @@ MIN_LINES_FOR_SOURCE = 5
 #: available, and it costs nothing in summary quality.
 MIN_LINES_FOR_LLM = 4
 
+#: Trees larger than this switch to architectural-tier LLM prioritization so
+#: real-world multi-hundred-file repos summarize in seconds instead of timing out.
+LARGE_REPO_LLM_THRESHOLD = 60
+DEFAULT_LARGE_REPO_LLM_CAP = 14
+
 
 class Summarizer:
     """Walks the taxonomy bottom-up, producing one summary per node."""
@@ -102,6 +107,7 @@ class Summarizer:
         budget: int = DEFAULT_BUDGET,
         allow_lazy_source: bool = True,
         skip_trivial_methods: bool = True,
+        max_llm_nodes: Optional[int] = None,
     ):
         self.index = index
         self.tree = tree
@@ -111,6 +117,7 @@ class Summarizer:
         self.budget = budget
         self.allow_lazy_source = allow_lazy_source
         self.skip_trivial_methods = skip_trivial_methods
+        self.max_llm_nodes = max_llm_nodes
 
         #: Describes trivial methods without a model call. Always available, so
         #: the structural path costs nothing even when an LLM is configured.
@@ -125,14 +132,35 @@ class Summarizer:
         self._ancestry: Dict[str, List[TaxonomyNode]] = {}
         self._index_ancestry(self.tree.root, [])
         self._overhead_cache: Dict[int, int] = {}
+        self._llm_eligible_ids: Optional[Set[str]] = None
 
     # ------------------------------------------------------------------
+
+    def _select_llm_eligible_ids(self, ordered: Sequence[TaxonomyNode]) -> Optional[Set[str]]:
+        if not self.llm.enabled:
+            return None
+        cap = self.max_llm_nodes
+        if cap is None:
+            if len(ordered) <= LARGE_REPO_LLM_THRESHOLD:
+                return None
+            cap = DEFAULT_LARGE_REPO_LLM_CAP
+        if cap <= 0:
+            return set()
+        candidates = [n for n in ordered if n.tier.value <= Tier.CLASS.value]
+        if not candidates:
+            candidates = list(ordered)
+        candidates.sort(key=lambda n: (n.tier.value, -len(n.children), n.node_id))
+        return {n.node_id for n in candidates[:cap]}
 
     def run(self) -> List[SummaryNode]:
         """Summarize every node, deepest tier first."""
         ordered = self.tree.bottom_up()
+        self._llm_eligible_ids = self._select_llm_eligible_ids(ordered)
         logger.info(
-            "Summarizing %d node(s) bottom-up using %s", len(ordered), self.llm.name
+            "Summarizing %d node(s) bottom-up using %s (llm_cap=%s)",
+            len(ordered),
+            self.llm.name,
+            len(self._llm_eligible_ids) if self._llm_eligible_ids is not None else "all",
         )
 
         for node in ordered:
@@ -170,9 +198,12 @@ class Summarizer:
     def _worth_an_llm_call(self, node: TaxonomyNode) -> bool:
         """Whether *node* has enough behaviour to justify a model call.
 
-        Only methods are filtered.  Every aggregating tier summarizes several
-        children and genuinely needs prose; a trivial method does not.
+        Only methods are filtered by line count; large repositories (>60 nodes)
+        also restrict LLM synthesis to high-level architectural tiers so
+        multi-hundred-file codebases finish rapidly without timing out.
         """
+        if self._llm_eligible_ids is not None and node.node_id not in self._llm_eligible_ids:
+            return False
         if not self.skip_trivial_methods or node.tier is not Tier.METHOD:
             return True
         if node.symbol_id is None:
