@@ -2,10 +2,17 @@ services:
   - type: web
     name: repoatlas-backend
     runtime: docker
+    branch: feat/system-design-real-repos
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     plan: free
     healthCheckPath: /api/health
     envVars:
       - key: CORS_ORIGINS
-        value: https://repoatlas-ued.web.app,https://repoatlas-ued.firebaseapp.com,http://localhost:5000,http://localhost:8080
+        value: https://repoatlas-ued.web.app,https://repoatlas-ued.firebaseapp.com,http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:8080,http://localhost:8080
+      - key: REPOATLAS_LLM_BASE_URL
+        value: https://api.tokenfactory.nebius.com/v1
+      - key: REPOATLAS_LLM_MODEL
+        value: Qwen/Qwen3-30B-A3B-Instruct-2507
+      - key: REPOATLAS_LLM_API_KEY
+        sync: false
